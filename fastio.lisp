@@ -316,3 +316,6 @@
 (deftype i64 () '(signed-byte 64))
 (deftype arr1 (&optional (type '*)) `(simple-array ,type (*)))
 (deftype arr2 (&optional (type '*)) `(simple-array ,type (* *)))
+
+;;; ↑fastio.lisp----------------------------------------------------------------
+
