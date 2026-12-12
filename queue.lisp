@@ -18,6 +18,7 @@
 ;;;   (q-init)          空にする（BFS を始める前に必ず呼ぶ）
 ;;;   (q-push x)        末尾に x を入れる
 ;;;   (q-pop)           先頭を取り出して返す
+;;;   (q-front)         先頭を取り出さずに返す
 ;;;   (q-empty-p)       空なら t
 ;;;   (q-push-ij i j w) グリッドのマス (i, j) を入れる（w は列数）
 ;;;   (q-pop-ij w)      取り出して (values i j) で返す
@@ -29,7 +30,7 @@
 
 (declaim (type (simple-array fixnum (*)) *q*)
          (type fixnum *q-head* *q-tail*)
-         (inline q-init q-push q-pop q-empty-p q-push-ij q-pop-ij))
+         (inline q-init q-push q-pop q-front q-empty-p q-push-ij q-pop-ij))
 
 (defun q-init ()
   (setf *q-head* 0
@@ -43,6 +44,9 @@
 (defun q-pop ()
   (prog1 (aref *q* *q-head*)
     (incf *q-head*)))
+
+(defun q-front ()                      ; 先頭を取り出さずに見る
+  (aref *q* *q-head*))
 
 (defun q-empty-p ()
   (= *q-head* *q-tail*))
@@ -62,6 +66,8 @@
 ;;;   (dq-push-back x)   末尾に x を入れる（コスト 1 の辺）
 ;;;   (dq-pop-front)     先頭を取り出して返す
 ;;;   (dq-pop-back)      末尾を取り出して返す
+;;;   (dq-front)         先頭を取り出さずに返す
+;;;   (dq-back)          末尾を取り出さずに返す
 ;;;   (dq-empty-p)       空なら t
 ;;;
 ;;; 配列の真ん中（+q-size+ の位置）から始めて、前にも後ろにも伸ばす
@@ -74,7 +80,7 @@
 (declaim (type (simple-array fixnum (*)) *dq*)
          (type fixnum *dq-head* *dq-tail*)
          (inline dq-init dq-push-front dq-push-back
-                 dq-pop-front dq-pop-back dq-empty-p))
+                 dq-pop-front dq-pop-back dq-front dq-back dq-empty-p))
 
 (defun dq-init ()
   (setf *dq-head* +q-size+
@@ -97,6 +103,12 @@
 (defun dq-pop-back ()
   (decf *dq-tail*)
   (aref *dq* *dq-tail*))
+
+(defun dq-front ()
+  (aref *dq* *dq-head*))
+
+(defun dq-back ()
+  (aref *dq* (1- *dq-tail*)))
 
 (defun dq-empty-p ()
   (= *dq-head* *dq-tail*))
