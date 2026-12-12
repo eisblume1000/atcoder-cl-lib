@@ -96,3 +96,6 @@
        (define-radix-sort ,sort-hi :element-type fixnum :key-byte (byte ,hi-bits ,lo-bits))
        (define-radix-sort ,sort-lo :element-type fixnum :key-byte (byte ,lo-bits 0))
        ',name)))
+
+;;; ↑pack.lisp----------------------------------------------------------------
+
