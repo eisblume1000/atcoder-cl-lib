@@ -6,6 +6,9 @@
 ;;;; ════════════════════════════════════════════════════════════════
 ;;;; mod の値
 ;;;; ════════════════════════════════════════════════════════════════
+;;;;   このファイルの関数はすべて名前が mod で始まり、「m で割った余り」を返す。
+;;;;   答えをそのまま出す問題(mod の指定がない問題)では使わない。
+;;;;
 ;;;;   (defconstant +mod+ 998244353)   ← 問題に合わせてこの 1 行を書き換える
 ;;;;   最近の AtCoder(ABC など)は 998244353 がほとんど。10^9+7 の問題なら 1000000007 にする。
 ;;;;
@@ -33,29 +36,30 @@
 ;;;; ════════════════════════════════════════════════════════════════
 ;;;; 二項係数(表を使う版): n が 10^7 程度まで、何度も計算するとき
 ;;;; ════════════════════════════════════════════════════════════════
-;;;;   (init-fact max-n)   0! .. max-n! とその逆元の表を作る。O(max-n)。最初に 1 回だけ呼ぶ
-;;;;   (fact n)            n!
-;;;;   (inv-fact n)        1/n!
-;;;;   (ncr n r)           nCr  … n 個から r 個選ぶ
-;;;;   (npr n r)           nPr  … n 個から r 個選んで並べる
-;;;;   (nhr n r)           nHr  … n 種類から重複を許して r 個選ぶ(= (n+r-1)Cr)
+;;;;   (mod-init-fact max-n)   0! .. max-n! とその逆元の表を作る。O(max-n)。最初に 1 回だけ呼ぶ
+;;;;   (mod-fact n)        n!
+;;;;   (mod-inv-fact n)    1/n!
+;;;;   (mod-ncr n r)       nCr  … n 個から r 個選ぶ
+;;;;   (mod-npr n r)       nPr  … n 個から r 個選んで並べる
+;;;;   (mod-nhr n r)       nHr  … n 種類から重複を許して r 個選ぶ(= (n+r-1)Cr)
+;;;;     どれも「+mod+ で割った余り」を返す。問題文に mod の指定がないときは使わないこと。
 ;;;;     r < 0, r > n などありえない組では 0 を返す。O(1)。
 ;;;;     表は +mod+ で作る(m は渡せない)。
 ;;;;     max-n は「使う n の最大値」。nhr では n+r-1 まで必要。範囲は検査しないので注意。
 ;;;;
 ;;;;   例: パスカルの三角形の 1 行ぶん
-;;;;     (init-fact 200000)
-;;;;     (loop for r from 0 to n collect (ncr n r))
+;;;;     (mod-init-fact 200000)
+;;;;     (loop for r from 0 to n collect (mod-ncr n r))
 ;;;;
 ;;;; ════════════════════════════════════════════════════════════════
 ;;;; 二項係数(n が大きい版): n が 10^18 などで表を作れないとき
 ;;;; ════════════════════════════════════════════════════════════════
-;;;;   (ncr-large n r &optional m)
+;;;;   (mod-ncr-large n r &optional m)
 ;;;;     n(n-1)…(n-r+1) / r! を直接計算する。O(min(r, n-r))。表は不要。
 ;;;;     n はどんなに大きくてもよい。min(r, n-r) < m かつ m が素数であること。
 ;;;;     1 回だけ nCr が欲しいときにも使える。
 ;;;;
-;;;;   例: (ncr-large 1000000000000000000 3)
+;;;;   例: (mod-ncr-large 1000000000000000000 3)
 ;;;;
 ;;;; ════════════════════════════════════════════════════════════════
 ;;;; 等比数列の和
@@ -117,11 +121,11 @@
 
 ;;; ───────── 二項係数(表を使う版) ─────────
 
-(sb-ext:defglobal *mod-fact*     (make-array 1 :element-type 'fixnum :initial-element 1))
-(sb-ext:defglobal *mod-inv-fact* (make-array 1 :element-type 'fixnum :initial-element 1))
-(declaim (type (simple-array fixnum (*)) *mod-fact* *mod-inv-fact*))
+(sb-ext:defglobal *mod-fact-table*     (make-array 1 :element-type 'fixnum :initial-element 1))
+(sb-ext:defglobal *mod-inv-fact-table* (make-array 1 :element-type 'fixnum :initial-element 1))
+(declaim (type (simple-array fixnum (*)) *mod-fact-table* *mod-inv-fact-table*))
 
-(defun init-fact (max-n)
+(defun mod-init-fact (max-n)
   (declare (type (integer 0 #.(1- array-dimension-limit)) max-n))
   (let ((f  (make-array (1+ max-n) :element-type 'fixnum))
         (fi (make-array (1+ max-n) :element-type 'fixnum)))
@@ -134,42 +138,42 @@
     (setf (aref fi max-n) (mod-inv (aref f max-n)))
     (loop for i of-type fixnum from max-n downto 1
           do (setf (aref fi (1- i)) (mod* (aref fi i) i)))
-    (setf *mod-fact* f
-          *mod-inv-fact* fi)
+    (setf *mod-fact-table* f
+          *mod-inv-fact-table* fi)
     nil))
 
-(declaim (inline fact inv-fact ncr npr nhr))
+(declaim (inline mod-fact mod-inv-fact mod-ncr mod-npr mod-nhr))
 
-(defun fact (n)
+(defun mod-fact (n)
   (declare (type fixnum n))
-  (aref *mod-fact* n))
+  (aref *mod-fact-table* n))
 
-(defun inv-fact (n)
+(defun mod-inv-fact (n)
   (declare (type fixnum n))
-  (aref *mod-inv-fact* n))
+  (aref *mod-inv-fact-table* n))
 
-(defun ncr (n r)
+(defun mod-ncr (n r)
   (declare (type fixnum n r))
   (if (or (< r 0) (< n r))
       0
-      (mod* (aref *mod-fact* n)
-            (mod* (aref *mod-inv-fact* r) (aref *mod-inv-fact* (- n r))))))
+      (mod* (aref *mod-fact-table* n)
+            (mod* (aref *mod-inv-fact-table* r) (aref *mod-inv-fact-table* (- n r))))))
 
-(defun npr (n r)
+(defun mod-npr (n r)
   (declare (type fixnum n r))
   (if (or (< r 0) (< n r))
       0
-      (mod* (aref *mod-fact* n) (aref *mod-inv-fact* (- n r)))))
+      (mod* (aref *mod-fact-table* n) (aref *mod-inv-fact-table* (- n r)))))
 
-(defun nhr (n r)
+(defun mod-nhr (n r)
   (declare (type fixnum n r))
   (cond ((< r 0) 0)
         ((= r 0) 1)                     ; 何も選ばない方法は 1 通り(n = 0 でも)
-        (t (ncr (+ n r -1) r))))
+        (t (mod-ncr (+ n r -1) r))))
 
 ;;; ───────── 二項係数(n が大きい版) ─────────
 
-(defun ncr-large (n r &optional (m +mod+))
+(defun mod-ncr-large (n r &optional (m +mod+))
   (declare (type fixnum n r) (type %modulus m))
   (if (or (< r 0) (< n r))
       0
@@ -197,4 +201,3 @@
                m)))
 
 ;;; ↑mod.lisp----------------------------------------------------------------
-
