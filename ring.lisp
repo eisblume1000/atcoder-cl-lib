@@ -125,3 +125,5 @@
              (loop for j from (- w 2) downto 0 do (add (1- h) j))
              (loop for i from (- h 2) downto 1 do (add i 0)))))
     (coerce res '(simple-array fixnum (*)))))
+
+;;; ↑ring.lisp----------------------------------------------------------------
