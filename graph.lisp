@@ -43,6 +43,9 @@
         (aref *g-head* u) *g-cnt*)
   (incf *g-cnt*))
 
+;;; ↑graph.lisp----------------------------------------------------------------
+
+
 (defun g-add2 (u v)
   (declare (type fixnum u v))
   (g-add u v)
